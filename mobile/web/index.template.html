@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Dakar Run</title>
+<style>
+  :root { --sand:#edc69f; --ink:#2a1a0e; --green:#13854e; --yellow:#ffdf55; --red:#dc4b48; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sand); font-family: system-ui, sans-serif; color: #fff; touch-action: none; overscroll-behavior: none; }
+  #stage { position: fixed; inset: 0; }
+  #host, #host canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+  [hidden] { display: none !important; }
+  .panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: rgba(42,26,14,.62); backdrop-filter: blur(3px); }
+  .panel.light { background: rgba(42,26,14,.35); }
+  h1 { margin: 0; font-size: 44px; letter-spacing: 2px; text-shadow: 0 3px 0 var(--ink); }
+  h2 { margin: 0; font-size: 30px; }
+  .flag { width: 120px; height: 8px; display: flex; border-radius: 4px; overflow: hidden; }
+  .flag i { flex: 1; } .flag i:nth-child(1) { background: var(--green); } .flag i:nth-child(2) { background: var(--yellow); } .flag i:nth-child(3) { background: var(--red); }
+  p { margin: 0; opacity: .92; line-height: 1.45; max-width: 320px; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 14px; padding: 14px 34px; background: var(--yellow); color: var(--ink); font-size: 20px; box-shadow: 0 4px 0 #b99a1d; }
+  button:active { transform: translateY(2px); box-shadow: 0 2px 0 #b99a1d; }
+  button.ghost { background: rgba(255,255,255,.18); color: #fff; box-shadow: none; padding: 10px 22px; font-size: 16px; }
+  .stats { display: flex; gap: 22px; } .stats b { display: block; font-size: 24px; } .stats span { font-size: 12px; opacity: .8; text-transform: uppercase; }
+  #hud { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; text-shadow: 0 2px 0 rgba(42,26,14,.8); font-weight: 800; }
+  #hud .box { background: rgba(42,26,14,.55); border-radius: 12px; padding: 6px 12px; }
+  #hud .big { font-size: 26px; } #hud .small { font-size: 14px; opacity: .9; }
+  #hud .right { display: flex; gap: 8px; pointer-events: auto; }
+  #hud button, #sound { padding: 8px 14px; font-size: 18px; box-shadow: none; background: rgba(42,26,14,.55); color: #fff; }
+  #sound { position: absolute; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 3; border-radius: 12px; }
+  .hint { font-size: 14px; opacity: .85; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="host"></div>
+
+  <div id="hud" hidden>
+    <div class="box"><div class="big" id="score">0</div><div class="small">🪙 <span id="coins">0</span> · <span id="distance">0 m</span></div></div>
+    <div class="right"><button id="pause-btn" aria-label="Pause">⏸</button></div>
+  </div>
+
+  <div id="menu" class="panel">
+    <div class="flag"><i></i><i></i><i></i></div>
+    <h1>DAKAR RUN</h1>
+    <p>Traverse Dakar en courant : évite les cars rapides et les obstacles, ramasse les pièces.</p>
+    <button id="play">Jouer</button>
+    <div class="hint">Glisse ← → pour changer de voie, ↑ pour sauter, ↓ pour glisser.</div>
+    <div class="hint">Record : <b id="best">0</b></div>
+  </div>
+
+  <div id="loading" class="panel light" hidden><h2>Préparation de la piste…</h2></div>
+
+  <div id="pause" class="panel" hidden>
+    <h2>Pause</h2>
+    <button id="resume">Reprendre</button>
+    <button id="to-menu" class="ghost">Menu</button>
+  </div>
+
+  <div id="over" class="panel" hidden>
+    <h2>Fin de course</h2>
+    <div class="stats"><div><b id="final">0</b><span>Points</span></div><div><b id="final-coins">0</b><span>Pièces</span></div><div><b id="final-distance">0 m</b><span>Distance</span></div></div>
+    <button id="again">Rejouer</button>
+  </div>
+
+  <div id="nogl" class="panel" hidden><h2>3D indisponible</h2><p>Ton téléphone ne peut pas afficher la 3D (WebGL).</p></div>
+
+  <button id="sound" aria-label="Son">🔊</button>
+</div>
+<script>window.DAKAR_MODEL_URL = "__MODEL__"</script>
+<script>__BUNDLE__</script>
+</body>
+</html>

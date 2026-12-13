@@ -1,0 +1,52 @@
+name: Build APK (Flutter)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # 1. Page unique du jeu (JS + modèle 3D embarqués)
+      - name: Construire la page du jeu
+        working-directory: mobile
+        run: |
+          npm install
+          node build_web.mjs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # 2. Projet Flutter : on génère le squelette Android puis on copie notre code par-dessus
+      - name: Construire l'APK
+        run: |
+          flutter create --platforms=android --org com.dakarrun --project-name dakar_run /tmp/dakar_app
+          cp mobile/flutter_app/pubspec.yaml /tmp/dakar_app/pubspec.yaml
+          rm -rf /tmp/dakar_app/lib /tmp/dakar_app/test
+          cp -r mobile/flutter_app/lib /tmp/dakar_app/lib
+          mkdir -p /tmp/dakar_app/assets
+          cp -r mobile/flutter_app/assets/www /tmp/dakar_app/assets/www
+          sed -i 's/android:label="[^"]*"/android:label="Dakar Run"/' /tmp/dakar_app/android/app/src/main/AndroidManifest.xml
+          cd /tmp/dakar_app
+          flutter pub get
+          flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dakar-run-apk
+          path: /tmp/dakar_app/build/app/outputs/flutter-apk/app-release.apk
